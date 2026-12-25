@@ -1,0 +1,97 @@
+id: solcast_24h
+version: 0.3.0
+api: "0.27"
+icon: weather-sunny
+maintainer: docpayce
+license: MIT
+stage: beta
+topics: [energy, weather]
+attributes: [ai-developed]
+requires:
+  psram: true
+boards: any
+flash_kb: 49
+
+permissions:
+  ha_commands: ["call_service:solcast_solar.query_forecast_data"]
+answers:
+  - command: "call_service:solcast_solar.query_forecast_data"
+    fields:
+      start: { path: "data[0].period_start", as: epoch }
+      expected: { path: "data[*].pv_estimate", as: numbers }
+      low: { path: "data[*].pv_estimate10", as: numbers }
+      high: { path: "data[*].pv_estimate90", as: numbers }
+
+tiles:
+  - id: forecast
+    name: tile_name
+    icon: weather-sunny
+    sizes: { min: 2x2, max: 5x5, full: true }
+    memory: 14500
+    example: tile_example
+    options:
+      - id: chart
+        kind: choice
+        label: view_label
+        default: hourly
+        choices: [{ value: hourly, label: hourly }, { value: daily, label: daily }]
+      - id: day
+        kind: choice
+        label: start_day
+        default: today
+        choices: [{ value: today, label: today }, { value: tomorrow, label: tomorrow }, { value: scheduled, label: scheduled }]
+      - { id: switch_hour, kind: number, label: switch_hour, group: schedule, hint: switch_hint, min: 0, max: 23, step: 1, unit: h, default: 18 }
+      - { id: switch_minute, kind: number, label: switch_minute, group: schedule, min: 0, max: 59, step: 1, unit: min, default: 0 }
+      - { id: band, kind: toggle, label: band_label, hint: band_hint, default: true }
+      - { id: days, kind: number, label: count_label, min: 1, max: 7, step: 1, default: 7, group: daily }
+      - id: window
+        kind: choice
+        label: window_label
+        default: auto
+        group: hourly
+        choices: [{ value: auto, label: daylight }, { value: fixed, label: fixed }]
+      - { id: start_hour, kind: number, label: start_label, min: 0, max: 23, step: 1, unit: h, default: 0, group: hourly }
+      - { id: end_hour, kind: number, label: end_label, min: 1, max: 24, step: 1, unit: h, default: 24, group: hourly }
+      - { id: site, kind: entity, label: site_label, hint: site_hint, domains: [zone], attributes: [latitude, longitude], default: zone.home, group: hourly }
+      - id: bar_color
+        kind: choice
+        label: bar_color
+        group: style
+        default: blue
+        choices:
+          - { value: blue, label: blue }
+          - { value: green, label: green }
+          - { value: yellow, label: yellow }
+          - { value: orange, label: orange }
+          - { value: red, label: red }
+          - { value: purple, label: purple }
+          - { value: teal, label: teal }
+      - id: selected_color
+        kind: choice
+        label: selected_color
+        group: style
+        default: green
+        choices:
+          - { value: blue, label: blue }
+          - { value: green, label: green }
+          - { value: yellow, label: yellow }
+          - { value: orange, label: orange }
+          - { value: red, label: red }
+          - { value: purple, label: purple }
+          - { value: teal, label: teal }
+      - id: range_color
+        kind: choice
+        label: range_color
+        group: style
+        default: match
+        choices:
+          - { value: match, label: match }
+          - { value: blue, label: blue }
+          - { value: green, label: green }
+          - { value: yellow, label: yellow }
+          - { value: orange, label: orange }
+          - { value: red, label: red }
+          - { value: purple, label: purple }
+          - { value: teal, label: teal }
+      - { id: radius, kind: number, label: radius, hint: radius_hint, min: 0, max: 24, step: 1, unit: px, default: 2, group: style }
+      - { id: demo, kind: toggle, label: demo_label, hint: demo_hint, default: false }

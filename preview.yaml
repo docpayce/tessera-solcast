@@ -1,0 +1,4 @@
+tiles:
+  - tile: forecast
+    options: { demo: true }
+    sizes: [2x2, 3x3, full]
