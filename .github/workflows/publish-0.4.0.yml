@@ -1,0 +1,60 @@
+name: Publish tested Solcast v0.4.0
+on:
+  push:
+    branches: ['test/solcast-editor-preview']
+    paths: ['.github/workflows/publish-0.4.0.yml']
+permissions: {}
+jobs:
+  publish:
+    if: github.repository == 'docpayce/tessera-solcast' && github.event.before == '76cdc94542c4757165064bfb6af1879c4e1c5d05'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - name: Verify the tested commit and both artifact digests
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          repo="repos/$GITHUB_REPOSITORY"
+          test "$(gh api "$repo/commits/main" --jq .sha)" = "76cdc94542c4757165064bfb6af1879c4e1c5d05"
+          test "$(gh api "$repo/actions/runs/51975909867" --jq .head_sha)" = "76cdc94542c4757165064bfb6af1879c4e1c5d05"
+          test "$(gh api "$repo/actions/runs/51975909867" --jq .conclusion)" = success
+          gh api "$repo/actions/artifacts/17923056101/zip" > tessera-solcast-0.4.0.zip
+          gh api "$repo/actions/artifacts/17922243423/zip" > module.zip
+          echo "3c04b81fd333ec17db3a122c4981374904b9a55f430636eb9d300e9cc7d58b10  tessera-solcast-0.4.0.zip" | sha256sum --check
+          echo "8126266f8f9431c7d72d55fe8c6180c8978a88220bc6fa2679355fd409ee2c31  module.zip" | sha256sum --check
+          unzip -tq tessera-solcast-0.4.0.zip
+          unzip -p tessera-solcast-0.4.0.zip solcast_24h/tessera-plugin.yaml | grep -Fx 'version: 0.4.0'
+          unzip -p module.zip solcast_24h-0.4.0-4488737092ecd333.wasm > solcast_24h-0.4.0-4488737092ecd333.wasm
+          unzip -p module.zip Tessera.png > Tessera.png
+          test -s Tessera.png
+          test -s solcast_24h-0.4.0-4488737092ecd333.wasm
+          unzip -p tessera-solcast-0.4.0.zip solcast_24h/.preview/solcast_24h.wasm | cmp - solcast_24h-0.4.0-4488737092ecd333.wasm
+          sha256sum solcast_24h-0.4.0-4488737092ecd333.wasm Tessera.png tessera-solcast-0.4.0.zip
+      - name: Publish the tested release and its three files
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cat > notes.md <<'END_NOTES'
+          [Deutsche Anleitung](https://github.com/docpayce/tessera-solcast/blob/v0.4.0/VORSCHAU.md) · [Preview image](https://github.com/docpayce/tessera-solcast/releases/download/v0.4.0/Tessera.png)
+
+          ### Editor preview
+
+          The Tessera editor now renders the hourly and daily charts with clearly labelled **DEMO** forecasts when the preview module is present. The editor makes no Solcast service calls. The physical display keeps its existing settings and live forecast behaviour.
+
+          ### Installation
+
+          - **Local plugin** — Download [tessera-solcast-0.4.0.zip](https://github.com/docpayce/tessera-solcast/releases/download/v0.4.0/tessera-solcast-0.4.0.zip) and extract the complete `solcast_24h` folder, including `.preview`, into `/config/tessera-plugins/`. Select the local source in Tessera. GitHub's automatic source archives omit the built module.
+          - **GitHub link** — Update the plugin to 0.4.0 in Tessera. Tessera 0.4.132 does not fetch the preview module from release assets. If you have access to the Tessera app's internal storage, put [solcast_24h-0.4.0-4488737092ecd333.wasm](https://github.com/docpayce/tessera-solcast/releases/download/v0.4.0/solcast_24h-0.4.0-4488737092ecd333.wasm) in its `/data/plugins/modules/` directory and reload the editor. This manual cache entry is specific to the plugin version and renderer ABI.
+
+          ### Verification
+
+          The Tessera plugin check passed. The Screen Manager 0.4.132 renderer displayed today, tomorrow and seven days. Module discovery was tested for link, branch and folder installations in temporary storage. A full firmware build and a physical screen test are still pending.
+          END_NOTES
+          gh release create v0.4.0 --repo "$GITHUB_REPOSITORY" --target 76cdc94542c4757165064bfb6af1879c4e1c5d05 --latest \
+            --title 'Solcast PV Forecast for Tessera v0.4.0' --notes-file notes.md \
+            tessera-solcast-0.4.0.zip solcast_24h-0.4.0-4488737092ecd333.wasm Tessera.png
