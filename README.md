@@ -6,14 +6,16 @@ A Tessera plugin to show Solcast PV forecast info on your ESP32 display.
 
 The tile shows hourly power for a local calendar day or daily energy for one to seven days. Tap a bar to see its values for 15 seconds. Each tile has independent settings. The plugin requires a Tessera screen with PSRAM and the Solcast PV Forecast integration for Home Assistant.
 
-## Editor preview on this test branch
+## Editor preview in 0.4.0
 
-The editor can draw hourly and daily charts with labelled sample data. The screen still uses the configured demo switch. A GitHub link alone does not install a preview module. For the tested add-on version, use the Actions artifacts described in [VORSCHAU.md](VORSCHAU.md) (German).
+The Tessera editor draws hourly and daily charts with labelled **DEMO** data. The display still follows its own demo switch. Leave that switch off for live forecasts.
+
+Tessera Screen Manager 0.4.132 does not fetch preview modules from GitHub release assets. For a local installation, unpack [tessera-solcast-0.4.0.zip](https://github.com/docpayce/tessera-solcast/releases/download/v0.4.0/tessera-solcast-0.4.0.zip) including the hidden `.preview` folder. For an existing GitHub installation, the [separate module](https://github.com/docpayce/tessera-solcast/releases/download/v0.4.0/solcast_24h-0.4.0-4488737092ecd333.wasm) works with plugin 0.4.0 and preview ABI `4488737092ecd333`. With access to the Tessera app's internal storage, place it in `/data/plugins/modules/` under its original filename and reload the editor. This is a manual cache workaround. See the [German guide](VORSCHAU.md) and [renderer output](https://github.com/docpayce/tessera-solcast/releases/download/v0.4.0/Tessera.png).
 
 ## Set up
 
 1. Confirm that Home Assistant provides solcast_solar.query_forecast_data with 30-minute intervals. Keep a working backup of your screen configuration and firmware.
-2. In Tessera, use Plugins → Add with a link and enter https://github.com/docpayce/tessera-solcast. A repository without a release is a test of the default branch. For local testing, copy the plugin files to /config/tessera-plugins/solcast_24h/ so that tessera-plugin.yaml sits directly in that folder. Use one source at a time.
+2. In Tessera, use Plugins → Add with a link and enter https://github.com/docpayce/tessera-solcast. For local testing, copy the plugin files to /config/tessera-plugins/solcast_24h/ so that tessera-plugin.yaml sits directly in that folder. Use one source at a time.
 3. Add the plugin to your screen, build the firmware and update it. After replacing a local copy, use Build again on the screen's Plugins tab. In Layout, add PV forecast. Try four by three cells or a full page.
 4. Save the layout and send it to the screen. Changing tile options does not require another firmware build.
 
@@ -37,4 +39,4 @@ The tile queries cached Home Assistant forecasts using solcast_solar.query_forec
 
 ## Status
 
-Beta. Calculation tests and an ESP32-P4 cross-compile with interface stubs have passed. A full Tessera firmware build and device validation are pending. See [Tessera's testing guide](https://github.com/MaxGramser/tessera-plugins/blob/main/docs/TESTING.md).
+Beta. The plugin check, renderer tests, calculation tests and an ESP32-P4 cross-compile with interface stubs have passed. A full Tessera firmware build and device validation are pending. See [Tessera's testing guide](https://github.com/MaxGramser/tessera-plugins/blob/main/docs/TESTING.md).

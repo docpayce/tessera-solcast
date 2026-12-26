@@ -2,6 +2,16 @@ name: Solcast editor preview
 on:
   push:
     branches: ['test/solcast-editor-preview']
+    paths:
+      - 'components/**'
+      - 'translations/**'
+      - 'tests/**'
+      - '*.yaml'
+      - '*.md'
+      - 'LICENSE'
+      - 'store.png'
+      - '.github/workflows/editor-preview.yml'
+  workflow_dispatch:
 permissions:
   contents: read
 
@@ -56,7 +66,7 @@ jobs:
           cp VORSCHAU.md module/
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
-          name: solcast-0.3.0-editor-module
+          name: solcast-editor-module
           path: module/
           if-no-files-found: error
           retention-days: 30

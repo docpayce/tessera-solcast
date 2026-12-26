@@ -1,17 +1,23 @@
-# Solcast 24 h für Tessera · 0.3.0
+# Solcast 24 h für Tessera · 0.4.0
 
 ## Installation und Update
 
-Für GitHub in Tessera unter Plugins die Option zum Hinzufügen per Link wählen und https://github.com/docpayce/tessera-solcast eintragen. Das funktioniert, sobald das Plugin im Hauptverzeichnis des Repositorys liegt. Ohne Release nutzt Tessera den Standardbranch als Testversion. Alternativ lässt sich das Plugin wie folgt lokal installieren. Eine einzige Quelle für die Plugin-ID solcast_24h verwenden.
+Unter **Plugins → Per Link hinzufügen** das Repository https://github.com/docpayce/tessera-solcast eintragen. Bei einer bestehenden Installation in den Plugins des Displays auf **0.4.0** aktualisieren. Pro Display nur eine Quelle für `solcast_24h` verwenden.
+
+### Neu in 0.4.0
+
+Im Editor zeigen die Stunden- und Tagesdiagramme gekennzeichnete **DEMO**-Daten. Die Solcast-Abfragen auf dem Display bleiben unverändert.
+
+Bei Installation per GitHub-Link muss das Vorschaumodul in Tessera 0.4.132 separat im Cache der Tessera-App hinterlegt werden. Die [Anleitung zur Vorschau](VORSCHAU.md) beschreibt beide Installationswege. [Beispiel im Tessera-Renderer](https://github.com/docpayce/tessera-solcast/releases/download/v0.4.0/Tessera.png)
 
 ### Lokale Installation
 
-1. Sichere den bisherigen Ordner außerhalb von /config/tessera-plugins/ und halte die bisherige Firmware für einen Rückweg bereit. Entpacke die neue ZIP-Datei und ersetze den bisherigen Ordner solcast_24h vollständig. Die Datei /config/tessera-plugins/solcast_24h/tessera-plugin.yaml muss direkt dort liegen. Im HA-Terminal heißt /config eventuell /homeassistant.
+1. Sichere den bisherigen Ordner außerhalb von /config/tessera-plugins/ und halte die bisherige Firmware für einen Rückweg bereit. Entpacke das [Plugin-Paket mit Vorschaumodul](https://github.com/docpayce/tessera-solcast/releases/download/v0.4.0/tessera-solcast-0.4.0.zip) einschließlich des versteckten Ordners `.preview` und ersetze den bisherigen Ordner solcast_24h vollständig. Die Datei /config/tessera-plugins/solcast_24h/tessera-plugin.yaml muss direkt dort liegen. Im HA-Terminal heißt /config eventuell /homeassistant.
 2. Öffne Tessera → Plugins und prüfe, ob „Solcast 24 h“ als lokales Test-Plugin erkannt wird. Prüfe bei Problemen die Meldung unterhalb der Liste. Für die erste Installation das Plugin dem gewünschten Display zuweisen.
 3. Bei einem bereits installierten Test-Plugin im Reiter Plugins des Displays erneut bauen („Build again“) und die Firmware aktualisieren. Die Plugin-ID und die Kachel-ID bleiben erhalten. Die Konfiguration von Home Assistant bleibt unberührt.
 4. Öffne im Layout die Einstellungen der vorhandenen Kachel oder füge unter Plugins → PV-Prognose eine neue Kachel hinzu. Layout speichern und ans Display senden. Die Einstellungen gelten pro Kachel und benötigen nach dem Update keinen weiteren Firmware-Build.
 
-## Neu in 0.3.0
+## Einstellungen seit 0.3.0
 
 - Unter **Starttag → Automatisch umschalten** die **Umschaltzeit** als Stunde und Minute in der Ortszeit des Displays einstellen. Die Voreinstellung für diese Option ist 18:00 Uhr. Bei 18:15 zeigt die Kachel bis 18:14 heute und ab 18:15 morgen. Mitternacht macht das gezeigte Datum zum neuen Heute. Bei 00:00 zeigt die Kachel durchgehend morgen. Auch das erste Datum einer Mehrtagesansicht rückt zur eingestellten Zeit vor.
 - Mit **Heute** und **Morgen** bleiben bisherige Kacheln unverändert auf den gewählten relativen Tag eingestellt. Die Umschaltzeit wirkt nur bei automatischem Starttag.
@@ -46,7 +52,7 @@ Die Kachel liest die in Home Assistant vorhandenen Prognosen über solcast_solar
 
 ## Teststand
 
-Die Berechnungen wurden mit acht Kalendertagen aus Home Assistant und synthetischen Testreihen geprüft. Der ESP32-P4-Crosscompiler hat die Komponente mit lokalen Schnittstellendeklarationen für Tessera, ESPHome und LVGL übersetzt. Ein vollständiger Build mit der echten Firmware, die offizielle Tessera-Prüfung und ein Test auf dem Display stehen noch aus. Die automatische Umschaltung wurde einschließlich Mitternacht, Jahreswechsel und doppelt vorkommender Stunde geprüft.
+Die Berechnungen wurden mit acht Kalendertagen aus Home Assistant und synthetischen Testreihen geprüft. Der ESP32-P4-Crosscompiler hat die Komponente mit lokalen Schnittstellendeklarationen für Tessera, ESPHome und LVGL übersetzt. Die Tessera-Plugin-Prüfung und die Tests im Editor-Renderer sind bestanden. Ein vollständiger Firmware-Build und ein Test auf dem Display stehen für diese Version noch aus. Die automatische Umschaltung wurde einschließlich Mitternacht, Jahreswechsel und doppelt vorkommender Stunde geprüft.
 
 Installation https://github.com/MaxGramser/tessera-plugins/blob/main/docs/TESTING.md
 Sonnenberechnung https://gml.noaa.gov/grad/solcalc/solareqns.PDF
