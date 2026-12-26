@@ -157,7 +157,13 @@ class ForecastTile : public tessera::Tile {
   void create(const tessera::TileContext &ctx) override {
     w_=ctx.width; h_=ctx.height;
     auto opts=ctx.options;
+    // The editor only allows selected read commands. Solcast's query_forecast_data
+    // is unavailable there. Keep demonstration data inside the browser preview.
+#if defined(__EMSCRIPTEN__)
+    demo_=true;
+#else
     demo_=opts["demo"] | false;
+#endif
     band_=opts["band"] | true;
     daily_=string(opts["chart"] | "hourly")=="daily";
     const string mode=opts["day"] | "today";
