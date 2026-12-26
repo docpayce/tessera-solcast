@@ -1,0 +1,68 @@
+name: Solcast editor preview
+on:
+  push:
+    branches: ['test/solcast-editor-preview']
+permissions:
+  contents: read
+
+jobs:
+  preview:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: MaxGramser/homeassistant_espscreen
+          ref: c5c577c5ce6d692f9853019dac07d1d4027c1f60 # Tessera 0.4.132
+          path: tessera
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: emscripten-core/emsdk
+          ref: 8a318c8b9a41a21936328f0fdff3498d46b7b518
+          path: emsdk
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build the plugin for the editor
+        run: |
+          python -m pip install PyYAML
+          version=$(cd tessera/web/wasm && python -c 'import toolchain; print(toolchain.compiler())')
+          ./emsdk/emsdk install "$version"
+          ./emsdk/emsdk activate "$version"
+          source ./emsdk/emsdk_env.sh
+          python tessera/web/wasm/build_plugin.py .
+      - name: Check the module as the add-on does
+        run: |
+          PYTHONPATH=tessera/screen_manager/app python - <<'PY'
+          from pathlib import Path
+          import json, yaml, plugin_module
+          manifest = yaml.safe_load(Path('tessera-plugin.yaml').read_text())
+          abi = json.loads(Path('tessera/web/src/wasm/renderer.json').read_text())['plugin_abi']
+          wasm = Path('.preview/solcast_24h.wasm').read_bytes()
+          print(plugin_module.read(wasm))
+          why = plugin_module.fits(wasm, manifest['id'], manifest['version'], abi)
+          if why:
+              raise SystemExit(why)
+          PY
+      - name: Render today, tomorrow and seven days with demo switched off on the screen
+        run: node tests/editor-preview.mjs tessera .preview/solcast_24h.wasm
+      - name: Package the local test folder including its hidden preview directory
+        run: |
+          mkdir -p dist/solcast_24h
+          cp -r .preview components translations *.yaml *.md LICENSE store.png dist/solcast_24h/
+          sha256sum dist/solcast_24h/.preview/solcast_24h.wasm
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tessera-solcast-preview
+          path: dist/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 30
