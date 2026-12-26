@@ -6,6 +6,10 @@ A Tessera plugin to show Solcast PV forecast info on your ESP32 display.
 
 The tile shows hourly power for a local calendar day or daily energy for one to seven days. Tap a bar to see its values for 15 seconds. Each tile has independent settings. The plugin requires a Tessera screen with PSRAM and the Solcast PV Forecast integration for Home Assistant.
 
+## Editor preview on this test branch
+
+The editor can draw hourly and daily charts with labelled sample data. The screen still uses the configured demo switch. A GitHub link alone does not install a preview module. For the tested add-on version, use the Actions artifacts described in [VORSCHAU.md](VORSCHAU.md) (German).
+
 ## Set up
 
 1. Confirm that Home Assistant provides solcast_solar.query_forecast_data with 30-minute intervals. Keep a working backup of your screen configuration and firmware.

@@ -26,7 +26,7 @@ Für GitHub in Tessera unter Plugins die Option zum Hinzufügen per Link wählen
 | Stundenleistung | Morgen | Konstant · Startzeit 6, Endzeit 20 |
 | Tagesenergie | Heute | Anzahl Tage 7 |
 
-Empfohlen sind 4 × 3 Zellen oder eine eigene Seite. Auf einer kleinen Kachel werden Beschriftungen reduziert. Die Kachel im virtuellen Editor kann nur einen Platzhalter zeigen. „Demo mit Beispieldaten“ ist zum Testen auf dem Display gedacht. Für echte Daten ausschalten.
+Empfohlen sind 4 × 3 Zellen oder eine eigene Seite. Auf einer kleinen Kachel werden Beschriftungen reduziert. Der Editor zeigt mit dem passenden [Vorschaumodul](VORSCHAU.md) simulierte Diagramme mit der Kennzeichnung DEMO. Ohne Modul erscheint ein Platzhalter. „Demo mit Beispieldaten“ ist zum Testen auf dem Display gedacht. Für echte Daten ausschalten.
 
 ## Optionen und Werte
 

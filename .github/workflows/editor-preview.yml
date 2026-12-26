@@ -10,59 +10,60 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 18
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           repository: MaxGramser/homeassistant_espscreen
           ref: c5c577c5ce6d692f9853019dac07d1d4027c1f60 # Tessera 0.4.132
           path: tessera
           persist-credentials: false
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           repository: emscripten-core/emsdk
           ref: 8a318c8b9a41a21936328f0fdff3498d46b7b518
           path: emsdk
           persist-credentials: false
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: '3.13'
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version: '22'
       - name: Build the plugin for the editor
         run: |
-          python -m pip install PyYAML
+          python -m pip install PyYAML 'aiohttp>=3.12,<4' Pillow
           version=$(cd tessera/web/wasm && python -c 'import toolchain; print(toolchain.compiler())')
           ./emsdk/emsdk install "$version"
           ./emsdk/emsdk activate "$version"
           source ./emsdk/emsdk_env.sh
           python tessera/web/wasm/build_plugin.py .
-      - name: Check the module as the add-on does
+      - name: Verify add-on discovery for a GitHub branch, release link and local folder
         run: |
-          PYTHONPATH=tessera/screen_manager/app python - <<'PY'
+          mkdir -p local/solcast_24h
+          cp -r .preview components translations *.yaml *.md LICENSE store.png local/solcast_24h/
+          PYTHONPATH=tessera/screen_manager/app python tests/preview_lookup.py
+          sha256sum module/*.wasm
+      - name: Test the three charts in the editor and export its framebuffer
+        run: |
+          node tests/editor-preview.mjs tessera .preview/solcast_24h.wasm frame.rgba
+          python - <<'PY'
           from pathlib import Path
-          import json, yaml, plugin_module
-          manifest = yaml.safe_load(Path('tessera-plugin.yaml').read_text())
-          abi = json.loads(Path('tessera/web/src/wasm/renderer.json').read_text())['plugin_abi']
-          wasm = Path('.preview/solcast_24h.wasm').read_bytes()
-          print(plugin_module.read(wasm))
-          why = plugin_module.fits(wasm, manifest['id'], manifest['version'], abi)
-          if why:
-              raise SystemExit(why)
+          from PIL import Image
+          Image.frombytes('RGBA', (1280, 800), Path('frame.rgba').read_bytes()).save('module/Tessera.png')
           PY
-      - name: Render today, tomorrow and seven days with demo switched off on the screen
-        run: node tests/editor-preview.mjs tessera .preview/solcast_24h.wasm
-      - name: Package the local test folder including its hidden preview directory
-        run: |
-          mkdir -p dist/solcast_24h
-          cp -r .preview components translations *.yaml *.md LICENSE store.png dist/solcast_24h/
-          sha256sum dist/solcast_24h/.preview/solcast_24h.wasm
-      - uses: actions/upload-artifact@v4
+          cp VORSCHAU.md module/
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: solcast-0.3.0-editor-module
+          path: module/
+          if-no-files-found: error
+          retention-days: 30
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
           name: tessera-solcast-preview
-          path: dist/
+          path: local/
           include-hidden-files: true
           if-no-files-found: error
           retention-days: 30
